@@ -191,7 +191,7 @@ Generate the concept node XML now:"""
 
         return prompt
 
-    def _call_claude(self, prompt: str, max_tokens: int = 4000) -> str:
+    def _call_claude(self, prompt: str, max_tokens: int = 8000) -> str:
         """Call Claude Sonnet 4.5 API.
 
         Args:
