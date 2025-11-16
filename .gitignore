@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.vscode-server/
+.idea/
+
+# Environment
+.env
+
+# Databases
+data/chromadb/
+data/metadata.duckdb
+data/output/
+*.db
+*.duckdb
+
+# OS
+.DS_Store
+Thumbs.db
+*.log
+
+# Testing
+.pytest_cache/

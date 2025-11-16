@@ -1,0 +1,64 @@
+[
+  {
+    "template_id": "TMPL_REVENUE_SUMMARY",
+    "name": "Revenue Cycle Summary Template",
+    "description": "Standard template for revenue aggregation outputs",
+    "delimiter": "|",
+    "source_profile_id": null,
+    "target_table": "staging.revenue_cycle_loads",
+    "column_names": [
+      "entity_id",
+      "entity_name",
+      "entity_type",
+      "region_code",
+      "cycle_id",
+      "cycle_start_date",
+      "cycle_end_date",
+      "total_revenue",
+      "total_transactions",
+      "unique_customers",
+      "revenue_tier",
+      "activity_level",
+      "processed_timestamp"
+    ],
+    "column_types": [
+      "VARCHAR(50)",
+      "VARCHAR(200)",
+      "VARCHAR(50)",
+      "VARCHAR(20)",
+      "VARCHAR(50)",
+      "DATE",
+      "DATE",
+      "DECIMAL(18,2)",
+      "INTEGER",
+      "INTEGER",
+      "VARCHAR(20)",
+      "VARCHAR(20)",
+      "TIMESTAMP"
+    ]
+  },
+  {
+    "template_id": "TMPL_LINEAGE_EXTRACT",
+    "name": "Table Lineage Extract Template",
+    "description": "Template for extracting table-level lineage information",
+    "delimiter": ",",
+    "source_profile_id": null,
+    "target_table": "metadata.table_lineage",
+    "column_names": [
+      "source_table",
+      "target_table",
+      "profile_id",
+      "extract_job_id",
+      "relationship_type",
+      "extracted_date"
+    ],
+    "column_types": [
+      "VARCHAR(200)",
+      "VARCHAR(200)",
+      "VARCHAR(50)",
+      "VARCHAR(50)",
+      "VARCHAR(50)",
+      "DATE"
+    ]
+  }
+]

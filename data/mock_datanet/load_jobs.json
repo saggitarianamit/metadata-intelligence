@@ -1,0 +1,24 @@
+[
+  {
+    "job_id": "LOAD_JOB_001",
+    "job_name": "Revenue Summary Data Loader",
+    "description": "Loads aggregated revenue summary data into staging",
+    "file_template_id": "TMPL_REVENUE_SUMMARY",
+    "target_table": "staging.revenue_cycle_loads",
+    "schedule": "0 6 * * *",
+    "dependencies": ["EXT_JOB_001", "EXT_JOB_002", "EXT_JOB_003"],
+    "last_run": "2025-11-15T06:00:00Z",
+    "owner": "data_engineering_team"
+  },
+  {
+    "job_id": "LOAD_JOB_002",
+    "job_name": "Lineage Metadata Loader",
+    "description": "Loads extracted table lineage metadata for data catalog",
+    "file_template_id": "TMPL_LINEAGE_EXTRACT",
+    "target_table": "metadata.table_lineage",
+    "schedule": "0 7 * * *",
+    "dependencies": ["LOAD_JOB_001"],
+    "last_run": "2025-11-15T07:00:00Z",
+    "owner": "metadata_team"
+  }
+]

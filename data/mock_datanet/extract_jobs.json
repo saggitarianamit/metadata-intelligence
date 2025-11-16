@@ -1,0 +1,48 @@
+[
+  {
+    "job_id": "EXT_JOB_001",
+    "job_name": "Revenue Core Aggregations - Set 1",
+    "description": "Daily extract job for station, service center, and merchant revenue cycle aggregations",
+    "schedule": "0 2 * * *",
+    "owner": "data_engineering_team",
+    "tags": ["revenue", "core_cycle", "daily"],
+    "dependencies": ["EXT_JOB_RAW_LOAD"],
+    "last_run": "2025-11-15T02:00:00Z",
+    "profiles": [
+      "PROFILE_RCA_01",
+      "PROFILE_RCA_02",
+      "PROFILE_RCA_03",
+      "PROFILE_RCA_04"
+    ]
+  },
+  {
+    "job_id": "EXT_JOB_002",
+    "job_name": "Revenue Core Aggregations - Set 2",
+    "description": "Daily extract job for store, outlet, and vendor revenue cycle aggregations",
+    "schedule": "0 3 * * *",
+    "owner": "data_engineering_team",
+    "tags": ["revenue", "core_cycle", "daily"],
+    "dependencies": ["EXT_JOB_001"],
+    "last_run": "2025-11-15T03:00:00Z",
+    "profiles": [
+      "PROFILE_RCA_05",
+      "PROFILE_RCA_06",
+      "PROFILE_RCA_07"
+    ]
+  },
+  {
+    "job_id": "EXT_JOB_003",
+    "job_name": "Revenue Core Aggregations - Set 3",
+    "description": "Daily extract job for facility, distribution point, and dealership revenue cycle aggregations",
+    "schedule": "0 4 * * *",
+    "owner": "data_engineering_team",
+    "tags": ["revenue", "core_cycle", "daily"],
+    "dependencies": ["EXT_JOB_002"],
+    "last_run": "2025-11-15T04:00:00Z",
+    "profiles": [
+      "PROFILE_RCA_08",
+      "PROFILE_RCA_09",
+      "PROFILE_RCA_10"
+    ]
+  }
+]

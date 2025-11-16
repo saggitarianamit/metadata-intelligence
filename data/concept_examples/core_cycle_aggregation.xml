@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<concept id="CONCEPT_CORE_CYCLE_AGG" name="core_cycle_aggregation" version="1.0">
+
+  <metadata>
+    <created_by>business_analyst_team</created_by>
+    <created_date>2024-08-15</created_date>
+    <category>revenue_analytics</category>
+    <subcategory>billing_cycle_metrics</subcategory>
+    <complexity>medium</complexity>
+    <usage_frequency>daily</usage_frequency>
+  </metadata>
+
+  <context>
+    <description>
+      Core Cycle Aggregation is a fundamental pattern used across the organization
+      to calculate revenue and transaction metrics for various business entities
+      (stations, service centers, merchants, branches, etc.) grouped by billing cycles.
+
+      This pattern enables consistent revenue reporting across all entity types and
+      supports executive dashboards, operational reports, and financial reconciliation.
+    </description>
+
+    <business_purpose>
+      - Track revenue performance by entity and time period
+      - Identify high-performing vs. underperforming locations
+      - Support billing cycle closeout processes
+      - Enable trend analysis and forecasting
+      - Provide data for executive KPI dashboards
+    </business_purpose>
+
+    <key_stakeholders>
+      <stakeholder role="CFO">Uses for revenue reporting and forecasting</stakeholder>
+      <stakeholder role="Regional Managers">Monitor location performance</stakeholder>
+      <stakeholder role="Finance Team">Billing reconciliation and auditing</stakeholder>
+      <stakeholder role="Data Analysts">Trend analysis and insights</stakeholder>
+    </key_stakeholders>
+  </context>
+
+  <instructions>
+    <overview>
+      To implement core cycle aggregation for a new entity type, follow these steps:
+    </overview>
+
+    <step number="1">
+      <action>Identify the entity dimension table</action>
+      <details>
+        Determine which master data table contains your business entities
+        (e.g., stations, merchants, facilities). Ensure it has an ID, name,
+        type/category, and region/zone identifier.
+      </details>
+    </step>
+
+    <step number="2">
+      <action>Identify the transaction fact table</action>
+      <details>
+        Find the table containing individual transactions or revenue events.
+        Must include: transaction ID, entity ID (foreign key), customer ID,
+        amount, transaction date, and status.
+      </details>
+    </step>
+
+    <step number="3">
+      <action>Join to billing cycle dimension</action>
+      <details>
+        Use the billing_cycles (or equivalent) table to group transactions.
+        Join condition: transaction_date BETWEEN cycle_start_date AND cycle_end_date.
+        Filter to active billing cycles only.
+      </details>
+    </step>
+
+    <step number="4">
+      <action>Apply standard filters</action>
+      <details>
+        - Transaction status = 'COMPLETED' (or equivalent successful status)
+        - Transaction amount > 0 (exclude zero-dollar transactions)
+        - Entity status = 'ACTIVE' (exclude closed/inactive entities)
+        - Billing cycle type = 'BILLING' or 'STANDARD' (exclude special periods)
+      </details>
+    </step>
+
+    <step number="5">
+      <action>Calculate core metrics</action>
+      <details>
+        Required aggregations:
+        - total_transactions: COUNT(DISTINCT transaction_id)
+        - unique_customers: COUNT(DISTINCT customer_id)
+        - total_revenue: SUM(transaction_amount)
+        - avg_transaction_value: AVG(transaction_amount)
+        - first_transaction_date: MIN(transaction_date)
+        - last_transaction_date: MAX(transaction_date)
+      </details>
+    </step>
+
+    <step number="6">
+      <action>Apply revenue tier classification</action>
+      <details>
+        Use CASE statement to categorize entities:
+        - HIGH_REVENUE: > $50,000
+        - MEDIUM_REVENUE: $20,001 - $50,000
+        - LOW_REVENUE: $5,001 - $20,000
+        - MINIMAL_REVENUE: $1 - $5,000
+      </details>
+    </step>
+
+    <step number="7">
+      <action>Apply activity level classification</action>
+      <details>
+        Use CASE statement based on transaction count:
+        - ACTIVE: >= 100 transactions
+        - MODERATE: 10-99 transactions
+        - INACTIVE: 1-9 transactions
+      </details>
+    </step>
+
+    <step number="8">
+      <action>Calculate cycle duration metrics</action>
+      <details>
+        - cycle_days: DATEDIFF(day, cycle_start_date, cycle_end_date)
+        - daily_avg_revenue: total_revenue / NULLIF(cycle_days, 0)
+      </details>
+    </step>
+
+    <step number="9">
+      <action>Group by required dimensions</action>
+      <details>
+        GROUP BY:
+        - Entity identifiers (id, name, type, region)
+        - Cycle identifiers (cycle_id, start_date, end_date, period_name)
+      </details>
+    </step>
+
+    <step number="10">
+      <action>Apply HAVING clause and ORDER</action>
+      <details>
+        - HAVING: COUNT(DISTINCT transaction_id) >= 1
+        - ORDER BY: cycle_start_date DESC, total_revenue DESC
+      </details>
+    </step>
+  </instructions>
+
+  <business_rules>
+    <rule id="BR001" criticality="high">
+      Only include transactions with status = 'COMPLETED' or equivalent.
+      Pending, cancelled, or failed transactions must be excluded from revenue calculations.
+    </rule>
+
+    <rule id="BR002" criticality="high">
+      Zero-dollar transactions must be filtered out (amount > 0).
+      These are typically test transactions or system adjustments.
+    </rule>
+
+    <rule id="BR003" criticality="medium">
+      Revenue tier thresholds are standardized across all entity types:
+      HIGH > $50K, MEDIUM $20K-$50K, LOW $5K-$20K, MINIMAL < $5K.
+      Do not modify thresholds without VP Finance approval.
+    </rule>
+
+    <rule id="BR004" criticality="medium">
+      Activity level thresholds: ACTIVE >= 100 txns, MODERATE 10-99, INACTIVE < 10.
+      These thresholds align with operational definitions used by field teams.
+    </rule>
+
+    <rule id="BR005" criticality="low">
+      Daily average revenue calculation must use NULLIF to prevent division by zero
+      when cycle duration is calculated incorrectly.
+    </rule>
+
+    <rule id="BR006" criticality="high">
+      Billing cycle type must be 'BILLING' or 'STANDARD'. Exclude 'FISCAL_YEAR',
+      'SPECIAL_PERIOD', or other non-standard cycle types from regular reporting.
+    </rule>
+
+    <rule id="BR007" criticality="medium">
+      Entity must have status = 'ACTIVE' at time of aggregation. Closed or
+      decommissioned entities should be excluded unless specifically analyzing historical data.
+    </rule>
+  </business_rules>
+
+  <output_format>
+    <description>
+      Standard output schema for core cycle aggregation results.
+      All implementations should produce these fields in this order.
+    </description>
+
+    <columns>
+      <column name="entity_id" type="VARCHAR(50)" description="Primary identifier for the business entity"/>
+      <column name="entity_name" type="VARCHAR(200)" description="Business name of the entity"/>
+      <column name="entity_type" type="VARCHAR(50)" description="Category or classification"/>
+      <column name="region_code" type="VARCHAR(20)" description="Geographic zone or territory"/>
+      <column name="cycle_id" type="VARCHAR(50)" description="Billing cycle identifier"/>
+      <column name="cycle_start_date" type="DATE" description="First day of billing cycle"/>
+      <column name="cycle_end_date" type="DATE" description="Last day of billing cycle"/>
+      <column name="cycle_period_name" type="VARCHAR(50)" description="Human-readable cycle name (e.g. 'Q1 2025')"/>
+      <column name="total_transactions" type="INTEGER" description="Count of distinct transactions"/>
+      <column name="unique_customers" type="INTEGER" description="Count of distinct customers"/>
+      <column name="total_revenue" type="DECIMAL(18,2)" description="Sum of all transaction amounts"/>
+      <column name="avg_transaction_value" type="DECIMAL(18,2)" description="Average amount per transaction"/>
+      <column name="first_transaction_date" type="TIMESTAMP" description="Earliest transaction in cycle"/>
+      <column name="last_transaction_date" type="TIMESTAMP" description="Latest transaction in cycle"/>
+      <column name="revenue_tier" type="VARCHAR(20)" description="Revenue classification (HIGH/MEDIUM/LOW/MINIMAL)"/>
+      <column name="activity_level" type="VARCHAR(20)" description="Activity classification (ACTIVE/MODERATE/INACTIVE)"/>
+      <column name="cycle_days" type="INTEGER" description="Number of days in billing cycle"/>
+      <column name="daily_avg_revenue" type="DECIMAL(18,2)" description="Total revenue divided by cycle days"/>
+      <column name="processed_timestamp" type="TIMESTAMP" description="When this record was generated"/>
+      <column name="source_profile" type="VARCHAR(50)" description="DataNet profile identifier"/>
+    </columns>
+  </output_format>
+
+  <metric_relationships>
+    <relationship>
+      <metric>total_revenue</metric>
+      <formula>SUM(transaction_amount)</formula>
+      <depends_on>transaction amount values from fact table</depends_on>
+    </relationship>
+
+    <relationship>
+      <metric>avg_transaction_value</metric>
+      <formula>AVG(transaction_amount) OR total_revenue / total_transactions</formula>
+      <depends_on>total_revenue, total_transactions</depends_on>
+    </relationship>
+
+    <relationship>
+      <metric>daily_avg_revenue</metric>
+      <formula>total_revenue / cycle_days</formula>
+      <depends_on>total_revenue, cycle_days</depends_on>
+    </relationship>
+
+    <relationship>
+      <metric>revenue_tier</metric>
+      <formula>CASE statement based on total_revenue thresholds</formula>
+      <depends_on>total_revenue</depends_on>
+    </relationship>
+
+    <relationship>
+      <metric>activity_level</metric>
+      <formula>CASE statement based on total_transactions thresholds</formula>
+      <depends_on>total_transactions</depends_on>
+    </relationship>
+  </metric_relationships>
+
+  <examples>
+    <example id="EX001" entity_type="station">
+      <description>Station revenue aggregation example</description>
+      <code_snippet>
+SELECT
+    s.station_id, s.station_name, s.station_type, s.region_code,
+    bc.cycle_id, bc.cycle_start_date, bc.cycle_end_date, bc.cycle_period_name,
+    COUNT(DISTINCT t.transaction_id) AS total_transactions,
+    COUNT(DISTINCT t.customer_id) AS unique_customers,
+    SUM(t.transaction_amount) AS total_revenue,
+    ...
+FROM raw.dim_station s
+INNER JOIN fact.transactions t ON s.station_id = t.station_id
+INNER JOIN dim.billing_cycles bc ON t.transaction_date BETWEEN bc.cycle_start_date AND bc.cycle_end_date
+WHERE t.transaction_status = 'COMPLETED' AND t.transaction_amount > 0 AND s.station_status = 'ACTIVE'
+GROUP BY s.station_id, s.station_name, s.station_type, s.region_code, bc.cycle_id, bc.cycle_start_date, bc.cycle_end_date, bc.cycle_period_name
+      </code_snippet>
+    </example>
+
+    <example id="EX002" entity_type="merchant">
+      <description>Merchant sales aggregation with different table names</description>
+      <notes>
+        Same pattern, different entity. Demonstrates flexibility of the concept.
+      </notes>
+    </example>
+  </examples>
+
+  <common_variations>
+    <variation name="include_zero_revenue_entities">
+      <description>Use LEFT JOIN instead of INNER JOIN to include entities with no transactions</description>
+      <use_case>When you need to identify inactive entities for operational review</use_case>
+    </variation>
+
+    <variation name="multi_transaction_type">
+      <description>UNION multiple transaction sources (payments + refunds)</description>
+      <use_case>When revenue comes from multiple fact tables</use_case>
+    </variation>
+
+    <variation name="with_ranking">
+      <description>Add RANK() OVER (PARTITION BY cycle ORDER BY revenue DESC)</description>
+      <use_case>When you need to identify top performers per cycle</use_case>
+    </variation>
+  </common_variations>
+
+  <known_implementations>
+    <implementation profile_id="PROFILE_RCA_01" entity="station" owner="analytics_team" status="production"/>
+    <implementation profile_id="PROFILE_RCA_02" entity="service_center" owner="analytics_team" status="production"/>
+    <implementation profile_id="PROFILE_RCA_03" entity="merchant" owner="merchant_analytics" status="production"/>
+    <implementation profile_id="PROFILE_RCA_04" entity="branch" owner="branch_ops" status="production"/>
+    <implementation profile_id="PROFILE_RCA_05" entity="store" owner="retail_analytics" status="production"/>
+    <implementation profile_id="PROFILE_RCA_06" entity="outlet" owner="outlet_team" status="production"/>
+    <implementation profile_id="PROFILE_RCA_07" entity="vendor" owner="vendor_relations" status="production"/>
+    <implementation profile_id="PROFILE_RCA_08" entity="facility" owner="facilities_ops" status="production"/>
+    <implementation profile_id="PROFILE_RCA_09" entity="distribution_point" owner="distribution_team" status="production"/>
+    <implementation profile_id="PROFILE_RCA_10" entity="dealership" owner="dealer_network" status="production"/>
+  </known_implementations>
+
+  <related_concepts>
+    <concept_ref id="CONCEPT_CUSTOMER_SEGMENT_AGG">Customer segmentation aggregation</concept_ref>
+    <concept_ref id="CONCEPT_PRODUCT_CATEGORY_AGG">Product category aggregation</concept_ref>
+    <concept_ref id="CONCEPT_DAILY_SNAPSHOT">Daily operational snapshots</concept_ref>
+  </related_concepts>
+
+  <quality_checks>
+    <check id="QC001">Total revenue should never be negative</check>
+    <check id="QC002">Transaction counts should match between cycles when re-aggregated</check>
+    <check id="QC003">Daily average revenue * cycle days should approximately equal total revenue</check>
+    <check id="QC004">Unique customers <= total transactions (one customer can have multiple transactions)</check>
+  </quality_checks>
+
+</concept>

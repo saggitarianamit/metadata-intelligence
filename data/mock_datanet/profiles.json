@@ -1,0 +1,102 @@
+[
+  {
+    "profile_id": "PROFILE_RCA_01",
+    "name": "STN_REVENUE_CYCLE_AGG",
+    "extract_job_id": "EXT_JOB_001",
+    "sql_file": "rca_variant_01.sql",
+    "output_tables": ["analytics.station_revenue_cycle_summary"],
+    "created_date": "2024-01-15T00:00:00Z",
+    "owner": "analytics_team",
+    "description": "Station revenue metrics aggregated by billing cycle"
+  },
+  {
+    "profile_id": "PROFILE_RCA_02",
+    "name": "SVC_CENTER_REVENUE_CYCLE_AGG",
+    "extract_job_id": "EXT_JOB_001",
+    "sql_file": "rca_variant_02.sql",
+    "output_tables": ["analytics.service_center_revenue_summary"],
+    "created_date": "2024-01-20T00:00:00Z",
+    "owner": "analytics_team",
+    "description": "Service center revenue metrics aggregated by billing period"
+  },
+  {
+    "profile_id": "PROFILE_RCA_03",
+    "name": "MERCHANT_REVENUE_CYCLE_AGG",
+    "extract_job_id": "EXT_JOB_001",
+    "sql_file": "rca_variant_03.sql",
+    "output_tables": ["analytics.merchant_cycle_metrics"],
+    "created_date": "2024-02-01T00:00:00Z",
+    "owner": "merchant_analytics",
+    "description": "Merchant sales aggregated by billing cycle"
+  },
+  {
+    "profile_id": "PROFILE_RCA_04",
+    "name": "BRANCH_REVENUE_CYCLE_AGG",
+    "extract_job_id": "EXT_JOB_001",
+    "sql_file": "rca_variant_04.sql",
+    "output_tables": ["reporting.branch_cycle_performance"],
+    "created_date": "2024-02-10T00:00:00Z",
+    "owner": "branch_ops",
+    "description": "Branch office performance metrics by billing cycle"
+  },
+  {
+    "profile_id": "PROFILE_RCA_05",
+    "name": "STORE_REVENUE_CYCLE_AGG",
+    "extract_job_id": "EXT_JOB_002",
+    "sql_file": "rca_variant_05.sql",
+    "output_tables": ["analytics.store_revenue_summary"],
+    "created_date": "2024-03-01T00:00:00Z",
+    "owner": "retail_analytics",
+    "description": "Store location revenue with ranking by billing cycle"
+  },
+  {
+    "profile_id": "PROFILE_RCA_06",
+    "name": "OUTLET_REVENUE_CYCLE_AGG",
+    "extract_job_id": "EXT_JOB_002",
+    "sql_file": "rca_variant_06.sql",
+    "output_tables": ["analytics.outlet_revenue_metrics"],
+    "created_date": "2024-03-15T00:00:00Z",
+    "owner": "outlet_team",
+    "description": "Outlet revenue including payments and refunds by billing cycle"
+  },
+  {
+    "profile_id": "PROFILE_RCA_07",
+    "name": "VENDOR_REVENUE_CYCLE_AGG",
+    "extract_job_id": "EXT_JOB_002",
+    "sql_file": "rca_variant_07.sql",
+    "output_tables": ["analytics.vendor_partner_revenue"],
+    "created_date": "2024-04-01T00:00:00Z",
+    "owner": "vendor_relations",
+    "description": "Vendor partner revenue based on invoices by billing cycle"
+  },
+  {
+    "profile_id": "PROFILE_RCA_08",
+    "name": "FACILITY_REVENUE_CYCLE_AGG",
+    "extract_job_id": "EXT_JOB_003",
+    "sql_file": "rca_variant_08.sql",
+    "output_tables": ["analytics.facility_revenue_breakdown"],
+    "created_date": "2024-05-01T00:00:00Z",
+    "owner": "facilities_ops",
+    "description": "Facility revenue with fee breakdown by billing cycle"
+  },
+  {
+    "profile_id": "PROFILE_RCA_09",
+    "name": "DISTRIB_PT_REVENUE_CYCLE_AGG",
+    "extract_job_id": "EXT_JOB_003",
+    "sql_file": "rca_variant_09.sql",
+    "output_tables": ["analytics.distribution_revenue"],
+    "created_date": "2024-06-01T00:00:00Z",
+    "owner": "distribution_team",
+    "description": "Distribution point sales aggregation by reporting cycle"
+  },
+  {
+    "profile_id": "PROFILE_RCA_10",
+    "name": "DEALER_REVENUE_CYCLE_AGG",
+    "extract_job_id": "EXT_JOB_003",
+    "sql_file": "rca_variant_10.sql",
+    "output_tables": ["analytics.dealership_revenue"],
+    "created_date": "2024-07-01T00:00:00Z",
+    "owner": "dealer_network",
+    "description": "Dealership contract revenue by billing term"
+  }
+]
